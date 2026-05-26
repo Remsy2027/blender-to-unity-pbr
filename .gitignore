@@ -1,0 +1,7 @@
+node_modules/
+dist/
+out/
+_baked_textures/
+*.log
+.DS_Store
+Thumbs.db

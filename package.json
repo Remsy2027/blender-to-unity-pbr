@@ -1,0 +1,38 @@
+{
+  "name": "blend-forge-converter",
+  "productName": "BlendForge",
+  "version": "1.0.0",
+  "description": "Convert Blender files to Unity-compatible GLB/FBX with full material fidelity",
+  "main": "main.js",
+  "scripts": {
+    "start": "electron .",
+    "dev": "electron . --dev",
+    "pack": "electron-builder --dir",
+    "dist": "electron-builder"
+  },
+  "author": "BlendForge",
+  "license": "MIT",
+  "devDependencies": {
+    "electron": "^33.0.0",
+    "electron-builder": "^25.1.8"
+  },
+  "build": {
+    "appId": "com.blendforge.converter",
+    "win": {
+      "target": "portable",
+      "icon": "assets/icon.png"
+    },
+    "directories": {
+      "output": "dist"
+    },
+    "files": [
+      "main.js",
+      "preload.js",
+      "index.html",
+      "renderer.js",
+      "styles.css",
+      "blender_scripts/**/*",
+      "assets/**/*"
+    ]
+  }
+}

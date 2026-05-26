@@ -1,0 +1,238 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>BlendForge — Converter for Unity</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="styles.css">
+</head>
+<body>
+  <!-- Custom Title Bar -->
+  <div id="titlebar">
+    <div class="titlebar-drag">
+      <div class="titlebar-icon">
+        <svg width="18" height="18" viewBox="0 0 24 24" fill="none">
+          <path d="M12 2L2 7L12 12L22 7L12 2Z" fill="url(#grad1)" opacity="0.9"/>
+          <path d="M2 17L12 22L22 17" stroke="url(#grad1)" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" fill="none"/>
+          <path d="M2 12L12 17L22 12" stroke="url(#grad1)" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" fill="none"/>
+          <defs>
+            <linearGradient id="grad1" x1="2" y1="2" x2="22" y2="22">
+              <stop offset="0%" stop-color="#f97316"/>
+              <stop offset="100%" stop-color="#ec4899"/>
+            </linearGradient>
+          </defs>
+        </svg>
+      </div>
+      <span class="titlebar-title">BlendForge</span>
+      <span class="titlebar-subtitle">Converter for Unity</span>
+    </div>
+    <div class="titlebar-controls">
+      <button class="titlebar-btn" id="btn-minimize" title="Minimize">
+        <svg width="12" height="12" viewBox="0 0 12 12"><rect y="5" width="12" height="1.5" rx="0.75" fill="currentColor"/></svg>
+      </button>
+      <button class="titlebar-btn" id="btn-maximize" title="Maximize">
+        <svg width="12" height="12" viewBox="0 0 12 12"><rect x="1" y="1" width="10" height="10" rx="1.5" stroke="currentColor" stroke-width="1.5" fill="none"/></svg>
+      </button>
+      <button class="titlebar-btn btn-close" id="btn-close" title="Close">
+        <svg width="12" height="12" viewBox="0 0 12 12"><path d="M1 1L11 11M11 1L1 11" stroke="currentColor" stroke-width="1.5" stroke-linecap="round"/></svg>
+      </button>
+    </div>
+  </div>
+
+  <!-- Main Content -->
+  <div id="app">
+    <!-- Left Panel: Drop Zone & File Queue -->
+    <div class="panel panel-left">
+      <!-- Status Bar -->
+      <div class="status-bar" id="blenderStatus">
+        <div class="status-dot" id="statusDot"></div>
+        <span id="statusText">Detecting Blender...</span>
+        <button class="btn-link" id="btn-settings" title="Settings">
+          <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+            <circle cx="12" cy="12" r="3"/><path d="M12 1v4M12 19v4M4.22 4.22l2.83 2.83M16.95 16.95l2.83 2.83M1 12h4M19 12h4M4.22 19.78l2.83-2.83M16.95 7.05l2.83-2.83"/>
+          </svg>
+        </button>
+      </div>
+
+      <!-- Drop Zone -->
+      <div class="drop-zone" id="dropZone">
+        <div class="drop-zone-content">
+          <div class="drop-icon">
+            <svg width="56" height="56" viewBox="0 0 24 24" fill="none">
+              <path d="M21 15V19C21 20.1 20.1 21 19 21H5C3.9 21 3 20.1 3 19V15" stroke="url(#uploadGrad)" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/>
+              <path d="M7 10L12 5L17 10" stroke="url(#uploadGrad)" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/>
+              <line x1="12" y1="5" x2="12" y2="16" stroke="url(#uploadGrad)" stroke-width="1.5" stroke-linecap="round"/>
+              <defs>
+                <linearGradient id="uploadGrad" x1="3" y1="5" x2="21" y2="21">
+                  <stop offset="0%" stop-color="#f97316"/>
+                  <stop offset="100%" stop-color="#ec4899"/>
+                </linearGradient>
+              </defs>
+            </svg>
+          </div>
+          <h2 class="drop-title">Drop .blend files here</h2>
+          <p class="drop-subtitle">or click to browse</p>
+          <div class="drop-badge" id="dropBadge">.blend → .glb</div>
+        </div>
+        <input type="file" id="fileInput" accept=".blend" multiple hidden>
+      </div>
+
+      <!-- File Queue -->
+      <div class="file-queue" id="fileQueue">
+        <div class="queue-header">
+          <h3>Conversion Queue</h3>
+          <button class="btn-icon" id="btn-clear-queue" title="Clear queue">
+            <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M3 6h18M8 6V4c0-1.1.9-2 2-2h4c1.1 0 2 .9 2 2v2M19 6l-1 14c0 1.1-.9 2-2 2H8c-1.1 0-2-.9-2-2L5 6"/></svg>
+          </button>
+        </div>
+        <div class="queue-list" id="queueList">
+          <div class="queue-empty">
+            <span>No files in queue</span>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- Right Panel: Settings & Log -->
+    <div class="panel panel-right">
+      <!-- Settings Section -->
+      <div class="settings-card" id="settingsCard">
+        <div class="settings-header" id="settingsToggle">
+          <h3>
+            <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+              <path d="M12.22 2h-.44a2 2 0 0 0-2 2v.18a2 2 0 0 1-1 1.73l-.43.25a2 2 0 0 1-2 0l-.15-.08a2 2 0 0 0-2.73.73l-.22.38a2 2 0 0 0 .73 2.73l.15.1a2 2 0 0 1 1 1.72v.51a2 2 0 0 1-1 1.74l-.15.09a2 2 0 0 0-.73 2.73l.22.38a2 2 0 0 0 2.73.73l.15-.08a2 2 0 0 1 2 0l.43.25a2 2 0 0 1 1 1.73V20a2 2 0 0 0 2 2h.44a2 2 0 0 0 2-2v-.18a2 2 0 0 1 1-1.73l.43-.25a2 2 0 0 1 2 0l.15.08a2 2 0 0 0 2.73-.73l.22-.39a2 2 0 0 0-.73-2.73l-.15-.08a2 2 0 0 1-1-1.74v-.5a2 2 0 0 1 1-1.74l.15-.09a2 2 0 0 0 .73-2.73l-.22-.38a2 2 0 0 0-2.73-.73l-.15.08a2 2 0 0 1-2 0l-.43-.25a2 2 0 0 1-1-1.73V4a2 2 0 0 0-2-2z"/>
+              <circle cx="12" cy="12" r="3"/>
+            </svg>
+            Conversion Settings
+          </h3>
+          <svg class="chevron" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M6 9l6 6 6-6"/></svg>
+        </div>
+        <div class="settings-body" id="settingsBody">
+          <!-- Export Format -->
+          <div class="setting-group">
+            <label>Export Format</label>
+            <div class="format-selector">
+              <label class="format-option selected" id="format-glb">
+                <input type="radio" name="format" value="glb" checked>
+                <div class="format-card">
+                  <span class="format-name">GLB</span>
+                  <span class="format-tag recommended">Recommended</span>
+                  <span class="format-desc">Perfect PBR materials, no sidecar needed</span>
+                </div>
+              </label>
+              <label class="format-option" id="format-fbx">
+                <input type="radio" name="format" value="fbx">
+                <div class="format-card">
+                  <span class="format-name">FBX</span>
+                  <span class="format-tag">Legacy</span>
+                  <span class="format-desc">Requires Unity editor script for materials</span>
+                </div>
+              </label>
+            </div>
+          </div>
+
+          <!-- Output Directory -->
+          <div class="setting-group">
+            <label>Output Directory</label>
+            <div class="input-row">
+              <input type="text" id="outputDir" placeholder="Same as input file" class="input-field">
+              <button class="btn-icon" id="btn-browse-output" title="Browse">
+                <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M22 19a2 2 0 0 1-2 2H4a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h5l2 3h9a2 2 0 0 1 2 2z"/></svg>
+              </button>
+            </div>
+          </div>
+
+          <!-- Texture Resolution -->
+          <div class="setting-group">
+            <label>Baked Texture Resolution</label>
+            <div class="select-wrapper">
+              <select id="textureRes" class="select-field">
+                <option value="512">512 × 512</option>
+                <option value="1024">1024 × 1024</option>
+                <option value="2048" selected>2048 × 2048</option>
+                <option value="4096">4096 × 4096</option>
+              </select>
+            </div>
+            <span class="setting-hint">For baking procedural textures to images</span>
+          </div>
+
+          <!-- Blender Path -->
+          <div class="setting-group">
+            <label>Blender Installation</label>
+            <div class="input-row">
+              <input type="text" id="blenderPathInput" placeholder="Auto-detecting..." class="input-field" readonly>
+              <button class="btn-icon" id="btn-browse-blender" title="Browse">
+                <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M22 19a2 2 0 0 1-2 2H4a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h5l2 3h9a2 2 0 0 1 2 2z"/></svg>
+              </button>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- Convert Button -->
+      <div class="convert-section">
+        <button class="btn-convert" id="btn-convert" disabled>
+          <span class="btn-convert-text">Convert to GLB</span>
+          <span class="btn-convert-icon">
+            <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M5 12h14M12 5l7 7-7 7"/></svg>
+          </span>
+        </button>
+        <button class="btn-cancel" id="btn-cancel" style="display: none;">
+          <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M18 6L6 18M6 6l12 12"/></svg>
+          Cancel
+        </button>
+      </div>
+
+      <!-- Progress -->
+      <div class="progress-section" id="progressSection" style="display: none;">
+        <div class="progress-header">
+          <span class="progress-label" id="progressLabel">Converting...</span>
+          <span class="progress-percent" id="progressPercent">0%</span>
+        </div>
+        <div class="progress-track">
+          <div class="progress-fill" id="progressFill" style="width: 0%"></div>
+        </div>
+      </div>
+
+      <!-- Log Output -->
+      <div class="log-section">
+        <div class="log-header">
+          <h3>
+            <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M4 19.5A2.5 2.5 0 0 1 6.5 17H20"/><path d="M6.5 2H20v20H6.5A2.5 2.5 0 0 1 4 19.5v-15A2.5 2.5 0 0 1 6.5 2z"/></svg>
+            Output Log
+          </h3>
+          <button class="btn-icon" id="btn-clear-log" title="Clear log">
+            <svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M3 6h18M8 6V4c0-1.1.9-2 2-2h4c1.1 0 2 .9 2 2v2M19 6l-1 14c0 1.1-.9 2-2 2H8c-1.1 0-2-.9-2-2L5 6"/></svg>
+          </button>
+        </div>
+        <div class="log-body" id="logBody">
+          <div class="log-welcome">
+            <span class="log-welcome-icon">⚡</span>
+            <span>Ready. Drop a .blend file to begin.</span>
+          </div>
+        </div>
+      </div>
+
+      <!-- Result Card -->
+      <div class="result-card" id="resultCard" style="display: none;">
+        <div class="result-icon success">
+          <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><path d="M20 6L9 17l-5-5"/></svg>
+        </div>
+        <div class="result-info">
+          <h4 id="resultTitle">Conversion Complete!</h4>
+          <p id="resultDetails"></p>
+        </div>
+        <button class="btn-open-folder" id="btn-open-folder">
+          <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M22 19a2 2 0 0 1-2 2H4a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h5l2 3h9a2 2 0 0 1 2 2z"/></svg>
+          Open Folder
+        </button>
+      </div>
+    </div>
+  </div>
+
+  <script src="renderer.js"></script>
+</body>
+</html>
